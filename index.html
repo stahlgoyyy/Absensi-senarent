@@ -376,18 +376,25 @@ async function kirimKeGoogleSheet(payload) {
     let currentFotoBase64 = '';
     let isDalamRadius = false;
     let jarakKeGudang = null;
-    let logAbsen = JSON.parse(localStorage.getItem('log_absensi_mustikajaya')) || [];
-kirimKeGoogleSheet({
-  tipe: tipe,
-  tanggal: tanggalHariIni,
-  nama: activeKru.nama,
-  role: activeKru.role,
-  status: currentStatus,
-  jamMasuk: tipe === 'Masuk' ? jamSekarang : '-',
-  jamPulang: tipe === 'Pulang' ? jamSekarang : '-',
-  lokasi: currentCoords || 'Luar Area (Izin/Sakit)',
-  catatan: catatan || '-',
-  foto: currentFotoBase64 || ''
+    let logAbsen = localStorage.setItem('log_absensi_mustikajaya', JSON.stringify(logAbsen));
+
+      kirimKeGoogleSheet({
+        tipe: tipe,
+        tanggal: tanggalHariIni,
+        nama: activeKru.nama,
+        role: activeKru.role,
+        status: currentStatus,
+        jamMasuk: tipe === 'Masuk' ? jamSekarang : '-',
+        jamPulang: tipe === 'Pulang' ? jamSekarang : '-',
+        lokasi: currentCoords || 'Luar Area (Izin/Sakit)',
+        catatan: catatan || '-',
+        foto: currentFotoBase64 || ''
+      });
+
+      document.getElementById('catatan').value = '';
+      hapusFoto();
+      renderTable();
+|| [];
 });
     function simpanKru() {
       localStorage.setItem('daftar_kru_mustikajaya', JSON.stringify(daftarKru));
