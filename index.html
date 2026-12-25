@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Absensi Digital Kru & Tim - Mustikajaya</title>
-  <!-- Tailwind CSS & Lucide Icons -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -24,7 +23,7 @@
         <div>
           <h1 class="text-lg font-bold tracking-tight">ABSENSI DIGITAL KRU</h1>
           <p class="text-xs text-teal-100 flex items-center gap-1">
-            <i data-lucide="map-pin" class="w-3 h-3 text-red-300"></i> Mustikajaya, Bekasi
+            <i data-lucide="map-pin" class="w-3 h-3 text-red-300"></i> Gudang Mustikajaya, Bekasi
           </p>
         </div>
       </div>
@@ -37,25 +36,20 @@
 
   <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
 
-    <!-- BAGIAN KIRI: FORM ABSENSI KRU (MOBILE FRIENDLY) -->
+    <!-- BAGIAN KIRI: FORM ABSENSI KRU -->
     <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-5">
       <div class="border-b border-slate-100 pb-3">
         <h2 class="text-md font-bold text-slate-700 flex items-center gap-2">
           <i data-lucide="smartphone" class="text-teal-600 w-5 h-5"></i> Form Absen Masuk / Pulang
         </h2>
-        <p class="text-xs text-slate-400 mt-0.5">Isi data dan klik tombol masuk/pulang di bawah ini</p>
+        <p class="text-xs text-slate-400 mt-0.5">Selfie kamera depan & GPS terkunci radius 15m Gudang Mustikajaya</p>
       </div>
 
       <!-- Pilih Kru -->
       <div>
         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Pilih Nama Kru</label>
         <div class="relative">
-          <select id="select-kru" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 font-medium focus:ring-2 focus:ring-teal-500 outline-none appearance-none cursor-pointer">
-            <option value="DIYAT">DIYAT (Admin / Kru Lapangan)</option>
-            <option value="YENI">YENI (Admin)</option>
-            <option value="GALIH">GALIH (Kru Lapangan)</option>
-            <option value="YOGA">YOGA (Kru Lapangan)</option>
-          </select>
+          <select id="select-kru" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 font-medium focus:ring-2 focus:ring-teal-500 outline-none appearance-none cursor-pointer"></select>
           <div class="absolute right-4 top-3.5 pointer-events-none text-slate-400">
             <i data-lucide="chevron-down" class="w-5 h-5"></i>
           </div>
@@ -74,54 +68,65 @@
       <div>
         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Status Kehadiran</label>
         <div class="grid grid-cols-4 gap-2">
-          <button type="button" onclick="setStatus('Hadir')" id="btn-hadir" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-teal-50 border-teal-500 text-teal-700 ring-2 ring-teal-500/20">
-            Hadir
-          </button>
-          <button type="button" onclick="setStatus('Izin')" id="btn-izin" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">
-            Izin
-          </button>
-          <button type="button" onclick="setStatus('Sakit')" id="btn-sakit" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">
-            Sakit
-          </button>
-          <button type="button" onclick="setStatus('Lembur')" id="btn-lembur" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">
-            Lembur
+          <button type="button" onclick="setStatus('Hadir')" id="btn-hadir" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-teal-50 border-teal-500 text-teal-700 ring-2 ring-teal-500/20">Hadir</button>
+          <button type="button" onclick="setStatus('Izin')" id="btn-izin" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">Izin</button>
+          <button type="button" onclick="setStatus('Sakit')" id="btn-sakit" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">Sakit</button>
+          <button type="button" onclick="setStatus('Lembur')" id="btn-lembur" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">Lembur</button>
+        </div>
+      </div>
+
+      <!-- FOTO SELFIE KAMERA DEPAN -->
+      <div class="bg-slate-50 border border-dashed border-teal-300 rounded-xl p-3 space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-teal-800 flex items-center gap-1.5">
+            <i data-lucide="camera" class="w-4 h-4 text-teal-600"></i> SELFIE BUKTI GUDANG (KAMERA DEPAN)
+          </span>
+          <span id="foto-badge" class="text-[10px] bg-rose-100 text-rose-600 font-bold px-2 py-0.5 rounded-full">Wajib</span>
+        </div>
+
+        <input type="file" id="input-foto" accept="image/*" capture="user" class="hidden" onchange="prosesFoto(event)">
+
+        <div id="foto-preview-box" class="hidden relative">
+          <img id="foto-preview" src="" alt="Preview Selfie Gudang" class="w-full h-44 object-cover rounded-lg border border-slate-200">
+          <button type="button" onclick="hapusFoto()" class="absolute top-2 right-2 bg-rose-600 text-white p-1.5 rounded-full shadow-md hover:bg-rose-700" title="Hapus & Selfie Ulang">
+            <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
+
+        <button type="button" onclick="document.getElementById('input-foto').click()" id="btn-ambil-foto" class="w-full bg-white hover:bg-teal-50 border border-teal-200 text-teal-700 font-semibold text-xs py-2.5 rounded-lg flex items-center justify-center gap-2 transition">
+          <i data-lucide="camera" class="w-4 h-4"></i> Buka Kamera Depan (Selfie Gudang)
+        </button>
       </div>
 
       <!-- Deteksi Lokasi GPS -->
       <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
-            <i data-lucide="map-pin" class="w-4 h-4 text-teal-600"></i> LOKASI GPS (MUSTIKAJAYA)
+            <i data-lucide="map-pin" class="w-4 h-4 text-teal-600"></i> LOCK LOKASI (MAX 15M)
           </span>
           <button onclick="dapatkanLokasi()" class="text-xs text-teal-600 hover:underline font-medium flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i> Cek Lokasi
           </button>
         </div>
         <p id="gps-status" class="text-xs text-slate-500 font-medium bg-white border border-slate-200 rounded-lg p-2.5">
-          📍 Klik 'Cek Lokasi' untuk verifikasi koordinat...
+          📍 Klik 'Cek Lokasi' untuk verifikasi radius 15m...
         </p>
       </div>
 
-      <!-- Catatan / Keterangan -->
+      <!-- Catatan -->
       <div>
         <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Catatan (Opsional)</label>
-        <textarea id="catatan" rows="2" placeholder="Contoh: Pasang backdrop di Mustikajaya / Kirim barang..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
+        <textarea id="catatan" rows="2" placeholder="Contoh: Standby gudang / Muat backdrop & kursi..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
       </div>
 
-      <!-- Tombol Utama: CLOCK IN / CLOCK OUT -->
+      <!-- Tombol Utama -->
       <div class="grid grid-cols-2 gap-3 pt-2">
         <button onclick="absen('Masuk')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-3.5 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-emerald-600/20 transition-all">
-          <div class="flex items-center gap-2 text-base">
-            <i data-lucide="log-in" class="w-5 h-5"></i> CLOCK IN
-          </div>
+          <div class="flex items-center gap-2 text-base"><i data-lucide="log-in" class="w-5 h-5"></i> CLOCK IN</div>
           <span class="text-[10px] opacity-90 uppercase tracking-wider">Absen Masuk</span>
         </button>
         <button onclick="absen('Pulang')" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white py-3.5 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-rose-600/20 transition-all">
-          <div class="flex items-center gap-2 text-base">
-            <i data-lucide="log-out" class="w-5 h-5"></i> CLOCK OUT
-          </div>
+          <div class="flex items-center gap-2 text-base"><i data-lucide="log-out" class="w-5 h-5"></i> CLOCK OUT</div>
           <span class="text-[10px] opacity-90 uppercase tracking-wider">Absen Pulang</span>
         </button>
       </div>
@@ -157,11 +162,11 @@
             <h2 class="text-md font-bold text-slate-700 flex items-center gap-2">
               <i data-lucide="table" class="text-teal-600 w-5 h-5"></i> Rekap Absensi Hari Ini
             </h2>
-            <p class="text-xs text-slate-400 mt-0.5">Daftar log kehadiran kru yang tercatat</p>
+            <p class="text-xs text-slate-400 mt-0.5">Klik foto untuk memperbesar bukti selfie gudang</p>
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
             <button onclick="eksporCSV()" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition">
-              <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV / Excel
+              <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
             <button onclick="resetData()" class="bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 p-2 rounded-lg transition" title="Reset Data">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -175,21 +180,13 @@
               <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold uppercase text-slate-400 tracking-wider">
                 <th class="py-3.5 px-4">Nama Kru</th>
                 <th class="py-3.5 px-4">Status</th>
-                <th class="py-3.5 px-4">Jam Masuk</th>
-                <th class="py-3.5 px-4">Jam Pulang</th>
+                <th class="py-3.5 px-4">Masuk / Pulang</th>
+                <th class="py-3.5 px-4">Selfie Bukti</th>
                 <th class="py-3.5 px-4">Lokasi / Catatan</th>
                 <th class="py-3.5 px-4 text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody id="tabel-log-body" class="text-sm divide-y divide-slate-100">
-              <!-- Baris data di-render oleh JS -->
-              <tr>
-                <td colspan="6" class="text-center py-8 text-slate-400 text-xs">
-                  <i data-lucide="calendar" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
-                  Belum ada log absensi hari ini.
-                </td>
-              </tr>
-            </tbody>
+            <tbody id="tabel-log-body" class="text-sm divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </div>
@@ -198,21 +195,51 @@
 
   </main>
 
+  <!-- MODAL PREVIEW FOTO -->
+  <div id="modal-foto" onclick="tutupModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl overflow-hidden max-w-md w-full shadow-2xl" onclick="event.stopPropagation()">
+      <div class="p-3 border-b border-slate-100 flex justify-between items-center">
+        <span id="modal-title" class="text-sm font-bold text-slate-700">Selfie Bukti Gudang</span>
+        <button onclick="tutupModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <img id="modal-img" src="" class="w-full max-h-[75vh] object-contain bg-slate-900">
+    </div>
+  </div>
+
   <!-- JAVASCRIPT LOGIC -->
   <script>
+    // LOCK LOKASI GUDANG MUSTIKAJAYA (JL. BKKBN NO. 38)
+    const GUDANG_LAT = -6.3033184;
+    const GUDANG_LNG = 107.0327538;
+    const MAX_RADIUS_METER = 15;
+
     let currentStatus = 'Hadir';
     let currentCoords = '';
+    let currentFotoBase64 = '';
+    let isDalamRadius = false;
+    let jarakKeGudang = null;
     let daftarKru = ['DIYAT', 'YENI', 'GALIH', 'YOGA'];
     let logAbsen = JSON.parse(localStorage.getItem('log_absensi_mustikajaya')) || [];
 
-    // Clock Realtime
+    function hitungJarakMeter(lat1, lon1, lat2, lon2) {
+      const R = 6371e3;
+      const toRad = (deg) => deg * (Math.PI / 180);
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return Math.round(R * c);
+    }
+
     setInterval(() => {
       const now = new Date();
       document.getElementById('live-clock').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
       document.getElementById('live-date').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
     }, 1000);
 
-    // Load Kru & Render Table
     window.onload = function() {
       renderSelectKru();
       renderTable();
@@ -233,10 +260,7 @@
       const input = document.getElementById('new-kru-name');
       const nama = input.value.trim().toUpperCase();
       if (!nama) return;
-      if (daftarKru.includes(nama)) {
-        alert('Kru sudah ada!');
-        return;
-      }
+      if (daftarKru.includes(nama)) return alert('Kru sudah ada!');
       daftarKru.push(nama);
       input.value = '';
       renderSelectKru();
@@ -253,27 +277,81 @@
       if (status === 'Izin') activeBtn.className = 'status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-amber-50 border-amber-500 text-amber-700 ring-2 ring-amber-500/20';
       if (status === 'Sakit') activeBtn.className = 'status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-rose-50 border-rose-500 text-rose-700 ring-2 ring-rose-500/20';
       if (status === 'Lembur') activeBtn.className = 'status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-indigo-50 border-indigo-500 text-indigo-700 ring-2 ring-indigo-500/20';
+
+      const badge = document.getElementById('foto-badge');
+      badge.innerText = (status === 'Hadir' || status === 'Lembur') ? 'Wajib' : 'Opsional';
+      badge.className = (status === 'Hadir' || status === 'Lembur')
+        ? 'text-[10px] bg-rose-100 text-rose-600 font-bold px-2 py-0.5 rounded-full'
+        : 'text-[10px] bg-slate-200 text-slate-600 font-bold px-2 py-0.5 rounded-full';
+    }
+
+    function prosesFoto(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxW = 480;
+          const scale = maxW / img.width;
+          canvas.width = img.width > maxW ? maxW : img.width;
+          canvas.height = img.width > maxW ? img.height * scale : img.height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+          currentFotoBase64 = canvas.toDataURL('image/jpeg', 0.65);
+          document.getElementById('foto-preview').src = currentFotoBase64;
+          document.getElementById('foto-preview-box').classList.remove('hidden');
+          document.getElementById('btn-ambil-foto').innerHTML = `<i data-lucide="refresh-cw" class="w-4 h-4"></i> Selfie Ulang Kamera Depan`;
+          lucide.createIcons();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function hapusFoto() {
+      currentFotoBase64 = '';
+      document.getElementById('input-foto').value = '';
+      document.getElementById('foto-preview-box').classList.add('hidden');
+      document.getElementById('btn-ambil-foto').innerHTML = `<i data-lucide="camera" class="w-4 h-4"></i> Buka Kamera Depan (Selfie Gudang)`;
+      lucide.createIcons();
     }
 
     function dapatkanLokasi() {
       const gpsEl = document.getElementById('gps-status');
-      gpsEl.innerText = "⏳ Mendapatkan lokasi...";
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const lat = pos.coords.latitude.toFixed(6);
-            const lon = pos.coords.longitude.toFixed(6);
-            currentCoords = `${lat}, ${lon}`;
-            gpsEl.innerHTML = `<span class="text-emerald-600 font-semibold">✓ Lokasi Terverifikasi</span><br><span class="text-[11px] text-slate-500">Koordinat: ${currentCoords} (Radius Mustikajaya)</span>`;
-          },
-          (err) => {
-            currentCoords = "Mustikajaya, Bekasi (Manual)";
-            gpsEl.innerHTML = `<span class="text-amber-600 font-semibold">⚠️ GPS mati / Izin ditolak</span><br><span class="text-[11px] text-slate-500">Lokasi: Mustikajaya, Bekasi</span>`;
-          }
-        );
-      } else {
-        gpsEl.innerText = "GPS tidak didukung browser.";
+      gpsEl.innerText = "⏳ Mendeteksi jarak ke Gudang Mustikajaya...";
+      isDalamRadius = false;
+
+      if (!navigator.geolocation) {
+        gpsEl.innerHTML = `<span class="text-rose-600 font-semibold">✖ Browser tidak mendukung GPS</span>`;
+        return;
       }
+
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          jarakKeGudang = hitungJarakMeter(lat, lng, GUDANG_LAT, GUDANG_LNG);
+          currentCoords = `${lat.toFixed(6)}, ${lng.toFixed(6)} (${jarakKeGudang}m)`;
+
+          if (jarakKeGudang <= MAX_RADIUS_METER) {
+            isDalamRadius = true;
+            gpsEl.innerHTML = `<span class="text-emerald-600 font-semibold">✓ Di Area Gudang (${jarakKeGudang} meter)</span><br><span class="text-[11px] text-slate-500">Radius maks ${MAX_RADIUS_METER}m • GPS Terkunci</span>`;
+          } else {
+            isDalamRadius = false;
+            gpsEl.innerHTML = `<span class="text-rose-600 font-semibold">✖ Di Luar Area Gudang (${jarakKeGudang} meter)</span><br><span class="text-[11px] text-slate-500">Harus dalam radius ${MAX_RADIUS_METER}m dari Gudang Mustikajaya</span>`;
+          }
+        },
+        () => {
+          isDalamRadius = false;
+          currentCoords = "";
+          gpsEl.innerHTML = `<span class="text-rose-600 font-semibold">✖ GPS Mati / Izin Lokasi Ditolak</span><br><span class="text-[11px] text-slate-500">Nyalakan GPS & izinkan akses lokasi untuk absen</span>`;
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
     }
 
     function absen(tipe) {
@@ -282,47 +360,54 @@
       const jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
       const tanggalHariIni = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
-      // Cek apakah kru sudah ada log hari ini
+      if (currentStatus === 'Hadir' || currentStatus === 'Lembur') {
+        if (!isDalamRadius) {
+          alert(`Absen ditolak! Jarak terdeteksi ${jarakKeGudang !== null ? jarakKeGudang + 'm' : 'belum ada GPS'}. Wajib dalam radius ${MAX_RADIUS_METER}m Gudang Mustikajaya.`);
+          dapatkanLokasi();
+          return;
+        }
+      }
+
+      if (tipe === 'Masuk' && (currentStatus === 'Hadir' || currentStatus === 'Lembur') && !currentFotoBase64) {
+        alert('Wajib selfie kamera depan dulu di area gudang, Bre!');
+        return;
+      }
+
       let dataExist = logAbsen.find(item => item.nama === nama && item.tanggal === tanggalHariIni);
 
       if (tipe === 'Masuk') {
-        if (dataExist && dataExist.jamMasuk) {
-          alert(`${nama} sudah melakukan Absen Masuk hari ini pukul ${dataExist.jamMasuk}`);
+        if (dataExist && dataExist.jamMasuk !== '-') {
+          alert(`${nama} sudah Clock In hari ini pukul ${dataExist.jamMasuk}`);
           return;
         }
-        if (dataExist) {
-          dataExist.jamMasuk = jamSekarang;
-          dataExist.status = currentStatus;
-          dataExist.lokasi = currentCoords || 'Mustikajaya';
-          dataExist.catatan = catatan;
-        } else {
-          logAbsen.unshift({
-            id: Date.now(),
-            tanggal: tanggalHariIni,
-            nama: nama,
-            status: currentStatus,
-            jamMasuk: jamSekarang,
-            jamPulang: '-',
-            lokasi: currentCoords || 'Mustikajaya',
-            catatan: catatan || '-'
-          });
-        }
+        logAbsen.unshift({
+          id: Date.now(),
+          tanggal: tanggalHariIni,
+          nama,
+          status: currentStatus,
+          jamMasuk: jamSekarang,
+          jamPulang: '-',
+          lokasi: currentCoords || 'Luar Area (Izin/Sakit)',
+          catatan: catatan || '-',
+          foto: currentFotoBase64 || ''
+        });
         alert(`Berhasil: ${nama} CLOCK IN (${currentStatus}) jam ${jamSekarang}`);
       } else {
-        // Pulang
         if (dataExist) {
           dataExist.jamPulang = jamSekarang;
           if (catatan) dataExist.catatan = catatan;
+          if (currentFotoBase64 && !dataExist.foto) dataExist.foto = currentFotoBase64;
         } else {
           logAbsen.unshift({
             id: Date.now(),
             tanggal: tanggalHariIni,
-            nama: nama,
+            nama,
             status: currentStatus,
             jamMasuk: '-',
             jamPulang: jamSekarang,
-            lokasi: currentCoords || 'Mustikajaya',
-            catatan: catatan || '-'
+            lokasi: currentCoords || 'Luar Area (Izin/Sakit)',
+            catatan: catatan || '-',
+            foto: currentFotoBase64 || ''
           });
         }
         alert(`Berhasil: ${nama} CLOCK OUT jam ${jamSekarang}`);
@@ -330,6 +415,7 @@
 
       localStorage.setItem('log_absensi_mustikajaya', JSON.stringify(logAbsen));
       document.getElementById('catatan').value = '';
+      hapusFoto();
       renderTable();
     }
 
@@ -350,14 +436,19 @@
         if (item.status === 'Sakit') badgeColor = 'bg-rose-50 text-rose-700 border border-rose-200';
         if (item.status === 'Lembur') badgeColor = 'bg-indigo-50 text-indigo-700 border border-indigo-200';
 
+        const fotoHtml = item.foto
+          ? `<img src="${item.foto}" onclick="lihatFoto(${item.id})" class="w-11 h-11 object-cover rounded-lg border border-slate-200 cursor-pointer hover:scale-105 transition" title="Klik untuk perbesar">`
+          : `<span class="text-[11px] text-slate-400">-</span>`;
+
         tbody.innerHTML += `
           <tr class="hover:bg-slate-50 transition-colors">
             <td class="py-3 px-4 font-semibold text-slate-700">${item.nama}</td>
-            <td class="py-3 px-4">
-              <span class="px-2.5 py-1 text-xs font-bold rounded-full ${badgeColor}">${item.status}</span>
+            <td class="py-3 px-4"><span class="px-2.5 py-1 text-xs font-bold rounded-full ${badgeColor}">${item.status}</span></td>
+            <td class="py-3 px-4 font-mono text-xs">
+              <div class="text-emerald-600 font-semibold">IN: ${item.jamMasuk}</div>
+              <div class="text-rose-600 font-semibold">OUT: ${item.jamPulang}</div>
             </td>
-            <td class="py-3 px-4 font-mono text-xs text-emerald-600 font-semibold">${item.jamMasuk}</td>
-            <td class="py-3 px-4 font-mono text-xs text-rose-600 font-semibold">${item.jamPulang}</td>
+            <td class="py-3 px-4">${fotoHtml}</td>
             <td class="py-3 px-4 text-xs">
               <div class="font-medium text-slate-600">${item.catatan}</div>
               <div class="text-[10px] text-slate-400 flex items-center gap-0.5 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3 text-slate-300"></i> ${item.lokasi}</div>
@@ -372,6 +463,18 @@
       lucide.createIcons();
     }
 
+    function lihatFoto(id) {
+      const item = logAbsen.find(i => i.id === id);
+      if (!item || !item.foto) return;
+      document.getElementById('modal-title').innerText = `Selfie Gudang - ${item.nama} (${item.jamMasuk})`;
+      document.getElementById('modal-img').src = item.foto;
+      document.getElementById('modal-foto').classList.remove('hidden');
+    }
+
+    function tutupModal() {
+      document.getElementById('modal-foto').classList.add('hidden');
+    }
+
     function hapusLog(id) {
       if (confirm('Hapus log absensi ini?')) {
         logAbsen = logAbsen.filter(item => item.id !== id);
@@ -381,7 +484,7 @@
     }
 
     function resetData() {
-      if (confirm('⚠️ PERINGATAN: Hapus semua log absensi hari ini?')) {
+      if (confirm('Hapus semua log absensi hari ini?')) {
         logAbsen = [];
         localStorage.setItem('log_absensi_mustikajaya', JSON.stringify(logAbsen));
         renderTable();
@@ -396,13 +499,10 @@
     }
 
     function eksporCSV() {
-      if (logAbsen.length === 0) {
-        alert('Belum ada data untuk diekspor!');
-        return;
-      }
-      let csvContent = "data:text/csv;charset=utf-8,Tanggal,Nama Kru,Status,Jam Masuk,Jam Pulang,Catatan,Koordinat/Lokasi\n";
+      if (logAbsen.length === 0) return alert('Belum ada data untuk diekspor!');
+      let csvContent = "data:text/csv;charset=utf-8,Tanggal,Nama Kru,Status,Jam Masuk,Jam Pulang,Ada Selfie,Catatan,Koordinat/Lokasi\n";
       logAbsen.forEach(row => {
-        csvContent += `"${row.tanggal}","${row.nama}","${row.status}","${row.jamMasuk}","${row.jamPulang}","${row.catatan}","${row.lokasi}"\n`;
+        csvContent += `"${row.tanggal}","${row.nama}","${row.status}","${row.jamMasuk}","${row.jamPulang}","${row.foto ? 'Ya' : 'Tidak'}","${row.catatan}","${row.lokasi}"\n`;
       });
       const encodedUri = encodeURI(csvContent);
       const link = document.createElement("a");
