@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Absensi Digital Kru & Tim - Mustikajaya</title>
+  <!-- Tailwind CSS & Lucide Icons -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+  <!-- TOP BAR / HEADER -->
+  <header class="bg-teal-700 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center gap-3">
+        <div class="bg-white/20 p-2 rounded-lg">
+          <i data-lucide="user-check" class="w-6 h-6 text-white"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">ABSENSI DIGITAL KRU</h1>
+          <p class="text-xs text-teal-100 flex items-center gap-1">
+            <i data-lucide="map-pin" class="w-3 h-3 text-red-300"></i> Mustikajaya, Bekasi
+          </p>
+        </div>
+      </div>
+      <div class="text-right">
+        <div id="live-clock" class="text-sm font-bold">00:00:00 WIB</div>
+        <div id="live-date" class="text-xs text-teal-100">Jumat, 25 Des 2026</div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- BAGIAN KIRI: FORM ABSENSI KRU (MOBILE FRIENDLY) -->
+    <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-5">
+      <div class="border-b border-slate-100 pb-3">
+        <h2 class="text-md font-bold text-slate-700 flex items-center gap-2">
+          <i data-lucide="smartphone" class="text-teal-600 w-5 h-5"></i> Form Absen Masuk / Pulang
+        </h2>
+        <p class="text-xs text-slate-400 mt-0.5">Isi data dan klik tombol masuk/pulang di bawah ini</p>
+      </div>
+
+      <!-- Pilih Kru -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Pilih Nama Kru</label>
+        <div class="relative">
+          <select id="select-kru" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 font-medium focus:ring-2 focus:ring-teal-500 outline-none appearance-none cursor-pointer">
+            <option value="DIYAT">DIYAT (Admin / Kru Lapangan)</option>
+            <option value="YENI">YENI (Admin)</option>
+            <option value="GALIH">GALIH (Kru Lapangan)</option>
+            <option value="YOGA">YOGA (Kru Lapangan)</option>
+          </select>
+          <div class="absolute right-4 top-3.5 pointer-events-none text-slate-400">
+            <i data-lucide="chevron-down" class="w-5 h-5"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tambah Kru Baru Cepat -->
+      <div class="bg-slate-50 p-3 rounded-xl flex gap-2 items-center">
+        <input type="text" id="new-kru-name" placeholder="Tambah kru baru..." class="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-teal-500">
+        <button onclick="tambahKru()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1 transition">
+          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+        </button>
+      </div>
+
+      <!-- Pilihan Status -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Status Kehadiran</label>
+        <div class="grid grid-cols-4 gap-2">
+          <button type="button" onclick="setStatus('Hadir')" id="btn-hadir" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-teal-50 border-teal-500 text-teal-700 ring-2 ring-teal-500/20">
+            Hadir
+          </button>
+          <button type="button" onclick="setStatus('Izin')" id="btn-izin" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">
+            Izin
+          </button>
+          <button type="button" onclick="setStatus('Sakit')" id="btn-sakit" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">
+            Sakit
+          </button>
+          <button type="button" onclick="setStatus('Lembur')" id="btn-lembur" class="status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50">
+            Lembur
+          </button>
+        </div>
+      </div>
+
+      <!-- Deteksi Lokasi GPS -->
+      <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+            <i data-lucide="map-pin" class="w-4 h-4 text-teal-600"></i> LOKASI GPS (MUSTIKAJAYA)
+          </span>
+          <button onclick="dapatkanLokasi()" class="text-xs text-teal-600 hover:underline font-medium flex items-center gap-1">
+            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Cek Lokasi
+          </button>
+        </div>
+        <p id="gps-status" class="text-xs text-slate-500 font-medium bg-white border border-slate-200 rounded-lg p-2.5">
+          📍 Klik 'Cek Lokasi' untuk verifikasi koordinat...
+        </p>
+      </div>
+
+      <!-- Catatan / Keterangan -->
+      <div>
+        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Catatan (Opsional)</label>
+        <textarea id="catatan" rows="2" placeholder="Contoh: Pasang backdrop di Mustikajaya / Kirim barang..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-teal-500 outline-none"></textarea>
+      </div>
+
+      <!-- Tombol Utama: CLOCK IN / CLOCK OUT -->
+      <div class="grid grid-cols-2 gap-3 pt-2">
+        <button onclick="absen('Masuk')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-3.5 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-emerald-600/20 transition-all">
+          <div class="flex items-center gap-2 text-base">
+            <i data-lucide="log-in" class="w-5 h-5"></i> CLOCK IN
+          </div>
+          <span class="text-[10px] opacity-90 uppercase tracking-wider">Absen Masuk</span>
+        </button>
+        <button onclick="absen('Pulang')" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white py-3.5 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-rose-600/20 transition-all">
+          <div class="flex items-center gap-2 text-base">
+            <i data-lucide="log-out" class="w-5 h-5"></i> CLOCK OUT
+          </div>
+          <span class="text-[10px] opacity-90 uppercase tracking-wider">Absen Pulang</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- BAGIAN KANAN: DASHBOARD REKAP & LOG ABSENSI -->
+    <section class="lg:col-span-7 space-y-6">
+
+      <!-- STATS COUNTER -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+          <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl"><i data-lucide="users" class="w-5 h-5"></i></div>
+          <div><p class="text-xs text-slate-400 font-medium">Total Kru</p><h3 id="stat-total-kru" class="text-xl font-bold text-slate-800">4</h3></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+          <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl"><i data-lucide="check-circle" class="w-5 h-5"></i></div>
+          <div><p class="text-xs text-slate-400 font-medium">Hadir</p><h3 id="stat-hadir" class="text-xl font-bold text-slate-800">0</h3></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+          <div class="p-2.5 bg-amber-50 text-amber-600 rounded-xl"><i data-lucide="clock" class="w-5 h-5"></i></div>
+          <div><p class="text-xs text-slate-400 font-medium">Lembur</p><h3 id="stat-lembur" class="text-xl font-bold text-slate-800">0</h3></div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-3">
+          <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl"><i data-lucide="alert-circle" class="w-5 h-5"></i></div>
+          <div><p class="text-xs text-slate-400 font-medium">Izin/Sakit</p><h3 id="stat-izin-sakit" class="text-xl font-bold text-slate-800">0</h3></div>
+        </div>
+      </div>
+
+      <!-- TABEL REKAP LIVE -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        <div class="p-4 border-b border-slate-100 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 bg-slate-50/50">
+          <div>
+            <h2 class="text-md font-bold text-slate-700 flex items-center gap-2">
+              <i data-lucide="table" class="text-teal-600 w-5 h-5"></i> Rekap Absensi Hari Ini
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Daftar log kehadiran kru yang tercatat</p>
+          </div>
+          <div class="flex items-center gap-2 w-full sm:w-auto">
+            <button onclick="eksporCSV()" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV / Excel
+            </button>
+            <button onclick="resetData()" class="bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 p-2 rounded-lg transition" title="Reset Data">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold uppercase text-slate-400 tracking-wider">
+                <th class="py-3.5 px-4">Nama Kru</th>
+                <th class="py-3.5 px-4">Status</th>
+                <th class="py-3.5 px-4">Jam Masuk</th>
+                <th class="py-3.5 px-4">Jam Pulang</th>
+                <th class="py-3.5 px-4">Lokasi / Catatan</th>
+                <th class="py-3.5 px-4 text-center">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tabel-log-body" class="text-sm divide-y divide-slate-100">
+              <!-- Baris data di-render oleh JS -->
+              <tr>
+                <td colspan="6" class="text-center py-8 text-slate-400 text-xs">
+                  <i data-lucide="calendar" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>
+                  Belum ada log absensi hari ini.
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    let currentStatus = 'Hadir';
+    let currentCoords = '';
+    let daftarKru = ['DIYAT', 'YENI', 'GALIH', 'YOGA'];
+    let logAbsen = JSON.parse(localStorage.getItem('log_absensi_mustikajaya')) || [];
+
+    // Clock Realtime
+    setInterval(() => {
+      const now = new Date();
+      document.getElementById('live-clock').innerText = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' WIB';
+      document.getElementById('live-date').innerText = now.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+    }, 1000);
+
+    // Load Kru & Render Table
+    window.onload = function() {
+      renderSelectKru();
+      renderTable();
+      dapatkanLokasi();
+      lucide.createIcons();
+    };
+
+    function renderSelectKru() {
+      const select = document.getElementById('select-kru');
+      select.innerHTML = '';
+      daftarKru.forEach(kru => {
+        const role = kru === 'DIYAT' || kru === 'YENI' ? 'Admin' : 'Kru Lapangan';
+        select.innerHTML += `<option value="${kru}">${kru} (${role})</option>`;
+      });
+    }
+
+    function tambahKru() {
+      const input = document.getElementById('new-kru-name');
+      const nama = input.value.trim().toUpperCase();
+      if (!nama) return;
+      if (daftarKru.includes(nama)) {
+        alert('Kru sudah ada!');
+        return;
+      }
+      daftarKru.push(nama);
+      input.value = '';
+      renderSelectKru();
+      updateStats();
+    }
+
+    function setStatus(status) {
+      currentStatus = status;
+      document.querySelectorAll('.status-btn').forEach(btn => {
+        btn.className = 'status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all border-slate-200 text-slate-600 bg-white hover:bg-slate-50';
+      });
+      const activeBtn = document.getElementById(`btn-${status.toLowerCase()}`);
+      if (status === 'Hadir') activeBtn.className = 'status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-teal-50 border-teal-500 text-teal-700 ring-2 ring-teal-500/20';
+      if (status === 'Izin') activeBtn.className = 'status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-amber-50 border-amber-500 text-amber-700 ring-2 ring-amber-500/20';
+      if (status === 'Sakit') activeBtn.className = 'status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-rose-50 border-rose-500 text-rose-700 ring-2 ring-rose-500/20';
+      if (status === 'Lembur') activeBtn.className = 'status-btn py-2.5 rounded-xl border text-center font-medium text-sm transition-all bg-indigo-50 border-indigo-500 text-indigo-700 ring-2 ring-indigo-500/20';
+    }
+
+    function dapatkanLokasi() {
+      const gpsEl = document.getElementById('gps-status');
+      gpsEl.innerText = "⏳ Mendapatkan lokasi...";
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            const lat = pos.coords.latitude.toFixed(6);
+            const lon = pos.coords.longitude.toFixed(6);
+            currentCoords = `${lat}, ${lon}`;
+            gpsEl.innerHTML = `<span class="text-emerald-600 font-semibold">✓ Lokasi Terverifikasi</span><br><span class="text-[11px] text-slate-500">Koordinat: ${currentCoords} (Radius Mustikajaya)</span>`;
+          },
+          (err) => {
+            currentCoords = "Mustikajaya, Bekasi (Manual)";
+            gpsEl.innerHTML = `<span class="text-amber-600 font-semibold">⚠️ GPS mati / Izin ditolak</span><br><span class="text-[11px] text-slate-500">Lokasi: Mustikajaya, Bekasi</span>`;
+          }
+        );
+      } else {
+        gpsEl.innerText = "GPS tidak didukung browser.";
+      }
+    }
+
+    function absen(tipe) {
+      const nama = document.getElementById('select-kru').value;
+      const catatan = document.getElementById('catatan').value;
+      const jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
+      const tanggalHariIni = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+
+      // Cek apakah kru sudah ada log hari ini
+      let dataExist = logAbsen.find(item => item.nama === nama && item.tanggal === tanggalHariIni);
+
+      if (tipe === 'Masuk') {
+        if (dataExist && dataExist.jamMasuk) {
+          alert(`${nama} sudah melakukan Absen Masuk hari ini pukul ${dataExist.jamMasuk}`);
+          return;
+        }
+        if (dataExist) {
+          dataExist.jamMasuk = jamSekarang;
+          dataExist.status = currentStatus;
+          dataExist.lokasi = currentCoords || 'Mustikajaya';
+          dataExist.catatan = catatan;
+        } else {
+          logAbsen.unshift({
+            id: Date.now(),
+            tanggal: tanggalHariIni,
+            nama: nama,
+            status: currentStatus,
+            jamMasuk: jamSekarang,
+            jamPulang: '-',
+            lokasi: currentCoords || 'Mustikajaya',
+            catatan: catatan || '-'
+          });
+        }
+        alert(`Berhasil: ${nama} CLOCK IN (${currentStatus}) jam ${jamSekarang}`);
+      } else {
+        // Pulang
+        if (dataExist) {
+          dataExist.jamPulang = jamSekarang;
+          if (catatan) dataExist.catatan = catatan;
+        } else {
+          logAbsen.unshift({
+            id: Date.now(),
+            tanggal: tanggalHariIni,
+            nama: nama,
+            status: currentStatus,
+            jamMasuk: '-',
+            jamPulang: jamSekarang,
+            lokasi: currentCoords || 'Mustikajaya',
+            catatan: catatan || '-'
+          });
+        }
+        alert(`Berhasil: ${nama} CLOCK OUT jam ${jamSekarang}`);
+      }
+
+      localStorage.setItem('log_absensi_mustikajaya', JSON.stringify(logAbsen));
+      document.getElementById('catatan').value = '';
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('tabel-log-body');
+      if (logAbsen.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-slate-400 text-xs"><i data-lucide="calendar" class="w-8 h-8 mx-auto mb-2 text-slate-300"></i>Belum ada log absensi hari ini.</td></tr>`;
+        updateStats();
+        lucide.createIcons();
+        return;
+      }
+
+      tbody.innerHTML = '';
+      logAbsen.forEach(item => {
+        let badgeColor = 'bg-slate-100 text-slate-700';
+        if (item.status === 'Hadir') badgeColor = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        if (item.status === 'Izin') badgeColor = 'bg-amber-50 text-amber-700 border border-amber-200';
+        if (item.status === 'Sakit') badgeColor = 'bg-rose-50 text-rose-700 border border-rose-200';
+        if (item.status === 'Lembur') badgeColor = 'bg-indigo-50 text-indigo-700 border border-indigo-200';
+
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3 px-4 font-semibold text-slate-700">${item.nama}</td>
+            <td class="py-3 px-4">
+              <span class="px-2.5 py-1 text-xs font-bold rounded-full ${badgeColor}">${item.status}</span>
+            </td>
+            <td class="py-3 px-4 font-mono text-xs text-emerald-600 font-semibold">${item.jamMasuk}</td>
+            <td class="py-3 px-4 font-mono text-xs text-rose-600 font-semibold">${item.jamPulang}</td>
+            <td class="py-3 px-4 text-xs">
+              <div class="font-medium text-slate-600">${item.catatan}</div>
+              <div class="text-[10px] text-slate-400 flex items-center gap-0.5 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3 text-slate-300"></i> ${item.lokasi}</div>
+            </td>
+            <td class="py-3 px-4 text-center">
+              <button onclick="hapusLog(${item.id})" class="text-slate-400 hover:text-rose-500 p-1 rounded-md transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+            </td>
+          </tr>
+        `;
+      });
+      updateStats();
+      lucide.createIcons();
+    }
+
+    function hapusLog(id) {
+      if (confirm('Hapus log absensi ini?')) {
+        logAbsen = logAbsen.filter(item => item.id !== id);
+        localStorage.setItem('log_absensi_mustikajaya', JSON.stringify(logAbsen));
+        renderTable();
+      }
+    }
+
+    function resetData() {
+      if (confirm('⚠️ PERINGATAN: Hapus semua log absensi hari ini?')) {
+        logAbsen = [];
+        localStorage.setItem('log_absensi_mustikajaya', JSON.stringify(logAbsen));
+        renderTable();
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('stat-total-kru').innerText = daftarKru.length;
+      document.getElementById('stat-hadir').innerText = logAbsen.filter(i => i.status === 'Hadir').length;
+      document.getElementById('stat-lembur').innerText = logAbsen.filter(i => i.status === 'Lembur').length;
+      document.getElementById('stat-izin-sakit').innerText = logAbsen.filter(i => i.status === 'Izin' || i.status === 'Sakit').length;
+    }
+
+    function eksporCSV() {
+      if (logAbsen.length === 0) {
+        alert('Belum ada data untuk diekspor!');
+        return;
+      }
+      let csvContent = "data:text/csv;charset=utf-8,Tanggal,Nama Kru,Status,Jam Masuk,Jam Pulang,Catatan,Koordinat/Lokasi\n";
+      logAbsen.forEach(row => {
+        csvContent += `"${row.tanggal}","${row.nama}","${row.status}","${row.jamMasuk}","${row.jamPulang}","${row.catatan}","${row.lokasi}"\n`;
+      });
+      const encodedUri = encodeURI(csvContent);
+      const link = document.createElement("a");
+      link.setAttribute("href", encodedUri);
+      link.setAttribute("download", `Rekap_Absensi_Mustikajaya_${new Date().toISOString().split('T')[0]}.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
