@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Absensi Digital Kru & Tim - Mustikajaya</title>
+  <title>Absensi Digital Kru & Tim Senarent - Mustikajaya</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
   <style>
@@ -15,53 +15,90 @@
 
   <!-- TOP BAR / HEADER -->
   <header class="bg-teal-700 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex justify-between items-center gap-3">
       <div class="flex items-center gap-3">
         <div class="bg-white/20 p-2 rounded-lg">
           <i data-lucide="user-check" class="w-6 h-6 text-white"></i>
         </div>
         <div>
-          <h1 class="text-lg font-bold tracking-tight">ABSENSI DIGITAL KRU</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight">ABSENSI DIGITAL KRU</h1>
           <p class="text-xs text-teal-100 flex items-center gap-1">
             <i data-lucide="map-pin" class="w-3 h-3 text-red-300"></i> Gudang Mustikajaya, Bekasi
           </p>
         </div>
       </div>
-      <div class="text-right">
-        <div id="live-clock" class="text-sm font-bold">00:00:00 WIB</div>
-        <div id="live-date" class="text-xs text-teal-100">Jumat, 25 Des 2026</div>
+
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="text-right hidden sm:block">
+          <div id="live-clock" class="text-sm font-bold">00:00:00 WIB</div>
+          <div id="live-date" class="text-xs text-teal-100">Jumat, 25 Des 2026</div>
+        </div>
+        <button type="button" onclick="bukaAdminModal()" class="bg-white/15 hover:bg-white/25 border border-white/20 text-white text-xs font-semibold px-3 py-2 rounded-xl flex items-center gap-1.5 transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span id="admin-status-label">Admin</span>
+        </button>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-
-    <!-- BAGIAN KIRI: FORM ABSENSI KRU -->
-    <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-5">
-      <div class="border-b border-slate-100 pb-3">
-        <h2 class="text-md font-bold text-slate-700 flex items-center gap-2">
-          <i data-lucide="smartphone" class="text-teal-600 w-5 h-5"></i> Form Absen Masuk / Pulang
-        </h2>
-        <p class="text-xs text-slate-400 mt-0.5">Selfie kamera depan & GPS terkunci radius 15m Gudang Mustikajaya</p>
+  <!-- LAYAR LOGIN KRU (MUNCUL JIKA BELUM LOGIN) -->
+  <div id="kru-login-screen" class="max-w-md mx-auto px-4 py-10">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-5">
+      <div class="text-center space-y-1">
+        <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center mx-auto">
+          <i data-lucide="lock-keyhole" class="w-6 h-6"></i>
+        </div>
+        <h2 class="text-lg font-bold text-slate-800">Login Akun Kru</h2>
+        <p class="text-xs text-slate-500">Masuk pakai akun masing-masing untuk mencegah titip absen</p>
       </div>
 
-      <!-- Pilih Kru -->
-      <div>
-        <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">Pilih Nama Kru</label>
-        <div class="relative">
-          <select id="select-kru" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-slate-700 font-medium focus:ring-2 focus:ring-teal-500 outline-none appearance-none cursor-pointer"></select>
-          <div class="absolute right-4 top-3.5 pointer-events-none text-slate-400">
-            <i data-lucide="chevron-down" class="w-5 h-5"></i>
-          </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Nama Kru</label>
+          <select id="login-kru-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-teal-500"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">PIN Kru</label>
+          <input type="password" id="login-kru-pin" maxlength="12" placeholder="Masukkan PIN akun kamu" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-teal-500" onkeydown="if(event.key==='Enter') loginKru()">
+          <p id="login-kru-error" class="text-xs text-rose-600 mt-1.5 hidden">PIN salah, cek lagi atau hubungi Admin.</p>
         </div>
       </div>
 
-      <!-- Tambah Kru Baru Cepat -->
-      <div class="bg-slate-50 p-3 rounded-xl flex gap-2 items-center">
-        <input type="text" id="new-kru-name" placeholder="Tambah kru baru..." class="flex-1 bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-teal-500">
-        <button onclick="tambahKru()" class="bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center gap-1 transition">
-          <i data-lucide="plus" class="w-3.5 h-3.5"></i> Tambah
+      <button type="button" onclick="loginKru()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm py-3 rounded-xl transition shadow-sm">
+        Masuk & Buka Absensi
+      </button>
+
+      <div class="bg-slate-50 rounded-xl p-3 text-[11px] text-slate-500 space-y-1">
+        <div class="font-semibold text-slate-600">PIN Bawaan (ubah di menu Admin):</div>
+        <div>DIYAT: 1111 • YENI: 2222 • GALIH: 3333 • YOGA: 4444</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APLIKASI UTAMA (SETELAH KRU LOGIN) -->
+  <main id="main-app" class="hidden max-w-7xl mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+    <!-- BAGIAN KIRI: FORM ABSENSI KRU -->
+    <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-100 p-5 space-y-5">
+      <div class="border-b border-slate-100 pb-3 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-md font-bold text-slate-700 flex items-center gap-2">
+            <i data-lucide="smartphone" class="text-teal-600 w-5 h-5"></i> Form Absen Masuk / Pulang
+          </h2>
+          <p id="sub-header-info" class="text-xs text-slate-400 mt-0.5">Selfie kamera depan & GPS terkunci radius 15m Gudang Mustikajaya</p>
+        </div>
+        <button type="button" onclick="logoutKru()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1.5 rounded-lg border border-rose-200 transition shrink-0">
+          Ganti Akun
         </button>
+      </div>
+
+      <!-- Identitas Terkunci -->
+      <div class="bg-teal-50/70 border border-teal-200 rounded-xl px-4 py-3 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] uppercase tracking-wider font-bold text-teal-700">Akun Terkunci</div>
+          <div id="active-kru-badge" class="text-sm font-bold text-slate-800">-</div>
+        </div>
+        <i data-lucide="badge-check" class="w-5 h-5 text-teal-700"></i>
       </div>
 
       <!-- Pilihan Status -->
@@ -101,15 +138,15 @@
       <!-- Deteksi Lokasi GPS -->
       <div class="bg-slate-50 border border-slate-100 rounded-xl p-3 space-y-2">
         <div class="flex items-center justify-between">
-          <span class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+          <span id="gps-label" class="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
             <i data-lucide="map-pin" class="w-4 h-4 text-teal-600"></i> LOCK LOKASI (MAX 15M)
           </span>
-          <button onclick="dapatkanLokasi()" class="text-xs text-teal-600 hover:underline font-medium flex items-center gap-1">
+          <button type="button" onclick="dapatkanLokasi()" class="text-xs text-teal-600 hover:underline font-medium flex items-center gap-1">
             <i data-lucide="refresh-cw" class="w-3 h-3"></i> Cek Lokasi
           </button>
         </div>
         <p id="gps-status" class="text-xs text-slate-500 font-medium bg-white border border-slate-200 rounded-lg p-2.5">
-          📍 Klik 'Cek Lokasi' untuk verifikasi radius 15m...
+          📍 Klik 'Cek Lokasi' untuk verifikasi radius...
         </p>
       </div>
 
@@ -121,11 +158,11 @@
 
       <!-- Tombol Utama -->
       <div class="grid grid-cols-2 gap-3 pt-2">
-        <button onclick="absen('Masuk')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-3.5 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-emerald-600/20 transition-all">
+        <button type="button" onclick="absen('Masuk')" class="bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white py-3.5 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-emerald-600/20 transition-all">
           <div class="flex items-center gap-2 text-base"><i data-lucide="log-in" class="w-5 h-5"></i> CLOCK IN</div>
           <span class="text-[10px] opacity-90 uppercase tracking-wider">Absen Masuk</span>
         </button>
-        <button onclick="absen('Pulang')" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white py-3.5 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-rose-600/20 transition-all">
+        <button type="button" onclick="absen('Pulang')" class="bg-rose-600 hover:bg-rose-700 active:scale-95 text-white py-3.5 rounded-xl font-bold flex flex-col items-center justify-center gap-1 shadow-md shadow-rose-600/20 transition-all">
           <div class="flex items-center gap-2 text-base"><i data-lucide="log-out" class="w-5 h-5"></i> CLOCK OUT</div>
           <span class="text-[10px] opacity-90 uppercase tracking-wider">Absen Pulang</span>
         </button>
@@ -165,10 +202,10 @@
             <p class="text-xs text-slate-400 mt-0.5">Klik foto untuk memperbesar bukti selfie gudang</p>
           </div>
           <div class="flex items-center gap-2 w-full sm:w-auto">
-            <button onclick="eksporCSV()" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition">
+            <button type="button" onclick="eksporCSV()" class="flex-1 sm:flex-none bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold px-3 py-2 rounded-lg flex items-center justify-center gap-1.5 transition">
               <i data-lucide="download" class="w-4 h-4"></i> Ekspor CSV
             </button>
-            <button onclick="resetData()" class="bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 p-2 rounded-lg transition" title="Reset Data">
+            <button type="button" onclick="resetData()" class="bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 p-2 rounded-lg transition" title="Reset Data">
               <i data-lucide="trash-2" class="w-4 h-4"></i>
             </button>
           </div>
@@ -200,26 +237,151 @@
     <div class="bg-white rounded-2xl overflow-hidden max-w-md w-full shadow-2xl" onclick="event.stopPropagation()">
       <div class="p-3 border-b border-slate-100 flex justify-between items-center">
         <span id="modal-title" class="text-sm font-bold text-slate-700">Selfie Bukti Gudang</span>
-        <button onclick="tutupModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button type="button" onclick="tutupModal()" class="text-slate-400 hover:text-slate-700"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
       <img id="modal-img" src="" class="w-full max-h-[75vh] object-contain bg-slate-900">
     </div>
   </div>
 
+  <!-- MODAL MENU ADMINISTRATOR -->
+  <div id="modal-admin" onclick="tutupAdminModal()" class="hidden fixed inset-0 bg-slate-900/70 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl overflow-hidden max-w-xl w-full shadow-2xl border border-slate-100" onclick="event.stopPropagation()">
+      <div class="px-5 py-4 bg-teal-700 text-white flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <i data-lucide="shield-check" class="w-5 h-5"></i>
+          <div>
+            <h3 class="text-sm font-bold">Menu Administrator</h3>
+            <p class="text-[11px] text-teal-100">Kelola akun & PIN kru, role, & lock lokasi gudang</p>
+          </div>
+        </div>
+        <button type="button" onclick="tutupAdminModal()" class="text-teal-100 hover:text-white"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <!-- STEP 1: LOGIN PIN ADMIN -->
+      <div id="admin-login-panel" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5">PIN Administrator</label>
+          <input type="password" id="admin-pin-input" maxlength="12" placeholder="Masukkan PIN (default: 1234)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-teal-500 outline-none" onkeydown="if(event.key==='Enter') loginAdmin()">
+          <p id="admin-login-error" class="text-xs text-rose-600 mt-1.5 hidden">PIN salah, Bre.</p>
+        </div>
+        <button type="button" onclick="loginAdmin()" class="w-full bg-teal-700 hover:bg-teal-800 text-white font-semibold text-sm py-2.5 rounded-xl transition">
+          Masuk Panel Admin
+        </button>
+      </div>
+
+      <!-- STEP 2: PANEL ADMIN -->
+      <div id="admin-dashboard-panel" class="hidden p-5 space-y-4 max-h-[80vh] overflow-y-auto">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div class="flex gap-2">
+            <button type="button" id="tab-btn-kru" onclick="switchAdminTab('kru')" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200">Kelola Akun Kru</button>
+            <button type="button" id="tab-btn-lokasi" onclick="switchAdminTab('lokasi')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50">Lokasi & PIN</button>
+          </div>
+          <button type="button" onclick="logoutAdmin()" class="text-xs text-rose-600 hover:underline font-semibold">Logout</button>
+        </div>
+
+        <!-- TAB KELOLA KRU -->
+        <div id="admin-tab-kru" class="space-y-4">
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/70 grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <input type="text" id="admin-kru-nama" placeholder="Nama kru baru..." class="sm:col-span-5 bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm outline-none focus:border-teal-500">
+            <select id="admin-kru-role" class="sm:col-span-3 bg-white border border-slate-200 rounded-lg px-2 py-2 text-sm outline-none focus:border-teal-500">
+              <option value="Kru Lapangan">Kru Lapangan</option>
+              <option value="Admin">Admin</option>
+              <option value="Gudang">Gudang</option>
+            </select>
+            <input type="password" id="admin-kru-pin" placeholder="PIN (min 4)" class="sm:col-span-2 bg-white border border-slate-200 rounded-lg px-2.5 py-2 text-sm outline-none focus:border-teal-500">
+            <button type="button" onclick="tambahKruAdmin()" class="sm:col-span-2 bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold rounded-lg py-2 transition">Tambah</button>
+          </div>
+
+          <div class="border border-slate-100 rounded-xl overflow-hidden">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="bg-slate-50 text-[11px] uppercase text-slate-400 border-b border-slate-100">
+                  <th class="py-2.5 px-3">Nama</th>
+                  <th class="py-2.5 px-3">Role</th>
+                  <th class="py-2.5 px-3">PIN</th>
+                  <th class="py-2.5 px-3 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="admin-kru-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <div class="flex justify-end">
+            <button type="button" onclick="resetDaftarKruDefault()" class="text-xs text-slate-500 hover:text-rose-600 underline">Reset akun & PIN bawaan</button>
+          </div>
+        </div>
+
+        <!-- TAB LOKASI & PIN -->
+        <div id="admin-tab-lokasi" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Latitude Gudang</label>
+              <input type="number" step="any" id="cfg-lat" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Longitude Gudang</label>
+              <input type="number" step="any" id="cfg-lng" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-teal-500">
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">Radius Maksimal (meter)</label>
+              <input type="number" min="5" max="5000" id="cfg-radius" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-teal-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-500 mb-1">PIN Admin Baru (opsional)</label>
+              <input type="password" id="cfg-pin" placeholder="Kosongkan jika tidak diganti" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-teal-500">
+            </div>
+          </div>
+          <button type="button" onclick="simpanPengaturanAdmin()" class="w-full bg-teal-600 hover:bg-teal-700 text-white font-semibold text-sm py-2.5 rounded-xl transition">
+            Simpan Pengaturan
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- JAVASCRIPT LOGIC -->
   <script>
-    // LOCK LOKASI GUDANG MUSTIKAJAYA (JL. BKKBN NO. 38)
-    const GUDANG_LAT = -6.3033184;
-    const GUDANG_LNG = 107.0327538;
-    const MAX_RADIUS_METER = 15;
+    const DEFAULT_KRU = [
+      { nama: 'DIYAT', role: 'Admin', pin: '1111' },
+      { nama: 'YENI', role: 'Admin', pin: '2222' },
+      { nama: 'GALIH', role: 'Kru Lapangan', pin: '3333' },
+      { nama: 'YOGA', role: 'Kru Lapangan', pin: '4444' }
+    ];
+
+    const DEFAULT_CONFIG = {
+      lat: -6.3033184,
+      lng: 107.0327538,
+      radius: 15,
+      pin: '1234'
+    };
+
+    let daftarKru = JSON.parse(localStorage.getItem('daftar_kru_mustikajaya')) || DEFAULT_KRU;
+    let adminConfig = { ...DEFAULT_CONFIG, ...(JSON.parse(localStorage.getItem('admin_cfg_mustikajaya')) || {}) };
+    let activeKru = JSON.parse(sessionStorage.getItem('active_kru_mustikajaya')) || null;
+    let isAdminLoggedIn = false;
 
     let currentStatus = 'Hadir';
     let currentCoords = '';
     let currentFotoBase64 = '';
     let isDalamRadius = false;
     let jarakKeGudang = null;
-    let daftarKru = ['DIYAT', 'YENI', 'GALIH', 'YOGA'];
     let logAbsen = JSON.parse(localStorage.getItem('log_absensi_mustikajaya')) || [];
+
+    function simpanKru() {
+      localStorage.setItem('daftar_kru_mustikajaya', JSON.stringify(daftarKru));
+    }
+
+    function simpanConfig() {
+      localStorage.setItem('admin_cfg_mustikajaya', JSON.stringify(adminConfig));
+    }
+
+    function terapkanLabelLokasi() {
+      document.getElementById('sub-header-info').innerText = `Selfie kamera depan & GPS terkunci radius ${adminConfig.radius}m Gudang Mustikajaya`;
+      document.getElementById('gps-label').innerHTML = `<i data-lucide="map-pin" class="w-4 h-4 text-teal-600"></i> LOCK LOKASI (MAX ${adminConfig.radius}M)`;
+      lucide.createIcons();
+    }
 
     function hitungJarakMeter(lat1, lon1, lat2, lon2) {
       const R = 6371e3;
@@ -241,32 +403,250 @@
     }, 1000);
 
     window.onload = function() {
-      renderSelectKru();
+      terapkanLabelLokasi();
+      renderLoginSelectKru();
+      sinkronkanTampilanLogin();
       renderTable();
-      dapatkanLokasi();
+      updateStats();
       lucide.createIcons();
     };
 
-    function renderSelectKru() {
-      const select = document.getElementById('select-kru');
+    function renderLoginSelectKru() {
+      const select = document.getElementById('login-kru-select');
+      const prev = select.value;
       select.innerHTML = '';
       daftarKru.forEach(kru => {
-        const role = kru === 'DIYAT' || kru === 'YENI' ? 'Admin' : 'Kru Lapangan';
-        select.innerHTML += `<option value="${kru}">${kru} (${role})</option>`;
+        select.innerHTML += `<option value="${kru.nama}">${kru.nama} (${kru.role})</option>`;
+      });
+      if (daftarKru.some(k => k.nama === prev)) select.value = prev;
+    }
+
+    function sinkronkanTampilanLogin() {
+      const loginScreen = document.getElementById('kru-login-screen');
+      const mainApp = document.getElementById('main-app');
+      const validUser = activeKru && daftarKru.find(k => k.nama === activeKru.nama);
+
+      if (validUser) {
+        activeKru = { nama: validUser.nama, role: validUser.role };
+        loginScreen.classList.add('hidden');
+        mainApp.classList.remove('hidden');
+        document.getElementById('active-kru-badge').innerText = `${activeKru.nama} • ${activeKru.role}`;
+        dapatkanLokasi();
+      } else {
+        activeKru = null;
+        sessionStorage.removeItem('active_kru_mustikajaya');
+        loginScreen.classList.remove('hidden');
+        mainApp.classList.add('hidden');
+      }
+      lucide.createIcons();
+    }
+
+    function loginKru() {
+      const nama = document.getElementById('login-kru-select').value;
+      const pin = document.getElementById('login-kru-pin').value.trim();
+      const user = daftarKru.find(k => k.nama === nama);
+
+      if (!user || String(user.pin) !== pin) {
+        document.getElementById('login-kru-error').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('login-kru-error').classList.add('hidden');
+      document.getElementById('login-kru-pin').value = '';
+      activeKru = { nama: user.nama, role: user.role };
+      sessionStorage.setItem('active_kru_mustikajaya', JSON.stringify(activeKru));
+      sinkronkanTampilanLogin();
+    }
+
+    function logoutKru() {
+      activeKru = null;
+      sessionStorage.removeItem('active_kru_mustikajaya');
+      hapusFoto();
+      sinkronkanTampilanLogin();
+    }
+
+    // === MENU ADMINISTRATOR ===
+    function bukaAdminModal() {
+      document.getElementById('modal-admin').classList.remove('hidden');
+      document.getElementById('admin-login-error').classList.add('hidden');
+      if (isAdminLoggedIn) {
+        tampilkanPanelAdmin();
+      } else {
+        document.getElementById('admin-login-panel').classList.remove('hidden');
+        document.getElementById('admin-dashboard-panel').classList.add('hidden');
+        document.getElementById('admin-pin-input').value = '';
+        setTimeout(() => document.getElementById('admin-pin-input').focus(), 50);
+      }
+      lucide.createIcons();
+    }
+
+    function tutupAdminModal() {
+      document.getElementById('modal-admin').classList.add('hidden');
+    }
+
+    function loginAdmin() {
+      const pin = document.getElementById('admin-pin-input').value.trim();
+      if (pin !== String(adminConfig.pin)) {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+        return;
+      }
+      isAdminLoggedIn = true;
+      document.getElementById('admin-status-label').innerText = 'Admin (Aktif)';
+      tampilkanPanelAdmin();
+    }
+
+    function logoutAdmin() {
+      isAdminLoggedIn = false;
+      document.getElementById('admin-status-label').innerText = 'Admin';
+      tutupAdminModal();
+    }
+
+    function tampilkanPanelAdmin() {
+      document.getElementById('admin-login-panel').classList.add('hidden');
+      document.getElementById('admin-dashboard-panel').classList.remove('hidden');
+      switchAdminTab('kru');
+      renderAdminKruTable();
+      isiFormLokasiAdmin();
+    }
+
+    function switchAdminTab(tab) {
+      const kruPanel = document.getElementById('admin-tab-kru');
+      const lokPanel = document.getElementById('admin-tab-lokasi');
+      const btnKru = document.getElementById('tab-btn-kru');
+      const btnLok = document.getElementById('tab-btn-lokasi');
+
+      if (tab === 'kru') {
+        kruPanel.classList.remove('hidden');
+        lokPanel.classList.add('hidden');
+        btnKru.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200';
+        btnLok.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50';
+      } else {
+        kruPanel.classList.add('hidden');
+        lokPanel.classList.remove('hidden');
+        btnLok.className = 'px-3 py-1.5 rounded-lg text-xs font-bold bg-teal-50 text-teal-700 border border-teal-200';
+        btnKru.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-slate-50';
+      }
+    }
+
+    function renderAdminKruTable() {
+      const tbody = document.getElementById('admin-kru-tbody');
+      tbody.innerHTML = '';
+      daftarKru.forEach((kru, idx) => {
+        tbody.innerHTML += `
+          <tr>
+            <td class="py-2.5 px-3 font-semibold text-slate-700">${kru.nama}</td>
+            <td class="py-2.5 px-3 text-xs text-slate-500">${kru.role}</td>
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-600">${kru.pin}</td>
+            <td class="py-2.5 px-3 text-right space-x-2">
+              <button type="button" onclick="editKruAdmin(${idx})" class="text-teal-600 hover:underline text-xs font-semibold">Ubah</button>
+              <button type="button" onclick="hapusKruAdmin(${idx})" class="text-rose-600 hover:underline text-xs font-semibold">Hapus</button>
+            </td>
+          </tr>
+        `;
       });
     }
 
-    function tambahKru() {
-      const input = document.getElementById('new-kru-name');
-      const nama = input.value.trim().toUpperCase();
+    function tambahKruAdmin() {
+      const namaInput = document.getElementById('admin-kru-nama');
+      const role = document.getElementById('admin-kru-role').value;
+      const pinInput = document.getElementById('admin-kru-pin');
+      const nama = namaInput.value.trim().toUpperCase();
+      const pin = pinInput.value.trim();
+
       if (!nama) return;
-      if (daftarKru.includes(nama)) return alert('Kru sudah ada!');
-      daftarKru.push(nama);
-      input.value = '';
-      renderSelectKru();
+      if (pin.length < 4) return alert('PIN kru minimal 4 karakter.');
+      if (daftarKru.some(k => k.nama === nama)) return alert('Nama kru sudah ada.');
+
+      daftarKru.push({ nama, role, pin });
+      simpanKru();
+      namaInput.value = '';
+      pinInput.value = '';
+      renderLoginSelectKru();
+      renderAdminKruTable();
       updateStats();
     }
 
+    function editKruAdmin(idx) {
+      const current = daftarKru[idx];
+      const namaBaru = prompt('Ubah nama kru:', current.nama);
+      if (namaBaru === null) return;
+      const cleanNama = namaBaru.trim().toUpperCase();
+      if (!cleanNama) return alert('Nama tidak boleh kosong.');
+      if (daftarKru.some((k, i) => i !== idx && k.nama === cleanNama)) return alert('Nama sudah dipakai kru lain.');
+
+      const roleBaru = prompt('Ubah role (Admin / Kru Lapangan / Gudang):', current.role);
+      const cleanRole = (roleBaru || current.role).trim() || current.role;
+
+      const pinBaru = prompt('Ubah PIN kru (minimal 4 karakter):', current.pin);
+      if (pinBaru === null) return;
+      const cleanPin = pinBaru.trim();
+      if (cleanPin.length < 4) return alert('PIN minimal 4 karakter.');
+
+      const oldNama = current.nama;
+      daftarKru[idx] = { nama: cleanNama, role: cleanRole, pin: cleanPin };
+      simpanKru();
+
+      if (activeKru && activeKru.nama === oldNama) {
+        activeKru = { nama: cleanNama, role: cleanRole };
+        sessionStorage.setItem('active_kru_mustikajaya', JSON.stringify(activeKru));
+      }
+
+      renderLoginSelectKru();
+      renderAdminKruTable();
+      sinkronkanTampilanLogin();
+    }
+
+    function hapusKruAdmin(idx) {
+      if (daftarKru.length <= 1) return alert('Minimal harus ada 1 kru.');
+      const target = daftarKru[idx];
+      if (!confirm(`Hapus akun ${target.nama}?`)) return;
+      daftarKru.splice(idx, 1);
+      simpanKru();
+      renderLoginSelectKru();
+      renderAdminKruTable();
+      updateStats();
+      sinkronkanTampilanLogin();
+    }
+
+    function resetDaftarKruDefault() {
+      if (!confirm('Kembalikan daftar akun & PIN kru ke bawaan?')) return;
+      daftarKru = DEFAULT_KRU.map(k => ({ ...k }));
+      simpanKru();
+      renderLoginSelectKru();
+      renderAdminKruTable();
+      updateStats();
+      sinkronkanTampilanLogin();
+    }
+
+    function isiFormLokasiAdmin() {
+      document.getElementById('cfg-lat').value = adminConfig.lat;
+      document.getElementById('cfg-lng').value = adminConfig.lng;
+      document.getElementById('cfg-radius').value = adminConfig.radius;
+      document.getElementById('cfg-pin').value = '';
+    }
+
+    function simpanPengaturanAdmin() {
+      const lat = parseFloat(document.getElementById('cfg-lat').value);
+      const lng = parseFloat(document.getElementById('cfg-lng').value);
+      const radius = parseInt(document.getElementById('cfg-radius').value, 10);
+      const pinBaru = document.getElementById('cfg-pin').value.trim();
+
+      if (Number.isNaN(lat) || Number.isNaN(lng) || Number.isNaN(radius) || radius < 5) {
+        return alert('Cek kembali koordinat dan radius (minimal 5m).');
+      }
+
+      adminConfig.lat = lat;
+      adminConfig.lng = lng;
+      adminConfig.radius = radius;
+      if (pinBaru) adminConfig.pin = pinBaru;
+
+      simpanConfig();
+      terapkanLabelLokasi();
+      if (activeKru) dapatkanLokasi();
+      alert('Pengaturan admin tersimpan.');
+    }
+
+    // === ABSENSI ===
     function setStatus(status) {
       currentStatus = status;
       document.querySelectorAll('.status-btn').forEach(btn => {
@@ -334,15 +714,15 @@
         (pos) => {
           const lat = pos.coords.latitude;
           const lng = pos.coords.longitude;
-          jarakKeGudang = hitungJarakMeter(lat, lng, GUDANG_LAT, GUDANG_LNG);
+          jarakKeGudang = hitungJarakMeter(lat, lng, adminConfig.lat, adminConfig.lng);
           currentCoords = `${lat.toFixed(6)}, ${lng.toFixed(6)} (${jarakKeGudang}m)`;
 
-          if (jarakKeGudang <= MAX_RADIUS_METER) {
+          if (jarakKeGudang <= adminConfig.radius) {
             isDalamRadius = true;
-            gpsEl.innerHTML = `<span class="text-emerald-600 font-semibold">✓ Di Area Gudang (${jarakKeGudang} meter)</span><br><span class="text-[11px] text-slate-500">Radius maks ${MAX_RADIUS_METER}m • GPS Terkunci</span>`;
+            gpsEl.innerHTML = `<span class="text-emerald-600 font-semibold">✓ Di Area Gudang (${jarakKeGudang} meter)</span><br><span class="text-[11px] text-slate-500">Radius maks ${adminConfig.radius}m • GPS Terkunci</span>`;
           } else {
             isDalamRadius = false;
-            gpsEl.innerHTML = `<span class="text-rose-600 font-semibold">✖ Di Luar Area Gudang (${jarakKeGudang} meter)</span><br><span class="text-[11px] text-slate-500">Harus dalam radius ${MAX_RADIUS_METER}m dari Gudang Mustikajaya</span>`;
+            gpsEl.innerHTML = `<span class="text-rose-600 font-semibold">✖ Di Luar Area Gudang (${jarakKeGudang} meter)</span><br><span class="text-[11px] text-slate-500">Harus dalam radius ${adminConfig.radius}m dari Gudang Mustikajaya</span>`;
           }
         },
         () => {
@@ -355,14 +735,15 @@
     }
 
     function absen(tipe) {
-      const nama = document.getElementById('select-kru').value;
+      if (!activeKru) return alert('Silakan login akun kru dulu.');
+      const nama = activeKru.nama;
       const catatan = document.getElementById('catatan').value;
       const jamSekarang = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }) + ' WIB';
       const tanggalHariIni = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
 
       if (currentStatus === 'Hadir' || currentStatus === 'Lembur') {
         if (!isDalamRadius) {
-          alert(`Absen ditolak! Jarak terdeteksi ${jarakKeGudang !== null ? jarakKeGudang + 'm' : 'belum ada GPS'}. Wajib dalam radius ${MAX_RADIUS_METER}m Gudang Mustikajaya.`);
+          alert(`Absen ditolak! Jarak terdeteksi ${jarakKeGudang !== null ? jarakKeGudang + 'm' : 'belum ada GPS'}. Wajib dalam radius ${adminConfig.radius}m Gudang Mustikajaya.`);
           dapatkanLokasi();
           return;
         }
@@ -454,7 +835,7 @@
               <div class="text-[10px] text-slate-400 flex items-center gap-0.5 mt-0.5"><i data-lucide="map-pin" class="w-3 h-3 text-slate-300"></i> ${item.lokasi}</div>
             </td>
             <td class="py-3 px-4 text-center">
-              <button onclick="hapusLog(${item.id})" class="text-slate-400 hover:text-rose-500 p-1 rounded-md transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+              <button type="button" onclick="hapusLog(${item.id})" class="text-slate-400 hover:text-rose-500 p-1 rounded-md transition"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
             </td>
           </tr>
         `;
