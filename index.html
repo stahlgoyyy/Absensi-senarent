@@ -344,7 +344,21 @@
       { nama: 'GALIH', role: 'Kru Lapangan', pin: '3333' },
       { nama: 'YOGA', role: 'Kru Lapangan', pin: '4444' }
     ];
+const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzMKlNLnMT1knWmuOLz_OytceGGOgERXB2WI876GrE3arM4pcpm13JaMKlSt0E9m5E/exec';
 
+async function kirimKeGoogleSheet(payload) {
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes('PASTE_WEB_APP')) return;
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+  } catch (e) {
+    console.error('Gagal kirim ke Google Sheet:', e);
+  }
+}
     const DEFAULT_CONFIG = {
       lat: -6.3033184,
       lng: 107.0327538,
@@ -363,7 +377,18 @@
     let isDalamRadius = false;
     let jarakKeGudang = null;
     let logAbsen = JSON.parse(localStorage.getItem('log_absensi_mustikajaya')) || [];
-
+kirimKeGoogleSheet({
+  tipe: tipe,
+  tanggal: tanggalHariIni,
+  nama: activeKru.nama,
+  role: activeKru.role,
+  status: currentStatus,
+  jamMasuk: tipe === 'Masuk' ? jamSekarang : '-',
+  jamPulang: tipe === 'Pulang' ? jamSekarang : '-',
+  lokasi: currentCoords || 'Luar Area (Izin/Sakit)',
+  catatan: catatan || '-',
+  foto: currentFotoBase64 || ''
+});
     function simpanKru() {
       localStorage.setItem('daftar_kru_mustikajaya', JSON.stringify(daftarKru));
     }
