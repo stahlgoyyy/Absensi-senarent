@@ -41,7 +41,7 @@
     </div>
   </header>
 
-  <!-- LAYAR LOGIN KRU (MUNCUL JIKA BELUM LOGIN) -->
+  <!-- LAYAR LOGIN KRU (NAMA & PASSWORD SAJA) -->
   <div id="kru-login-screen" class="max-w-md mx-auto px-4 py-10">
     <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-6 space-y-5">
       <div class="text-center space-y-1">
@@ -49,23 +49,18 @@
           <i data-lucide="lock-keyhole" class="w-6 h-6"></i>
         </div>
         <h2 class="text-lg font-bold text-slate-800">Login Akun Crew</h2>
-        <p class="text-xs text-slate-500">Masuk pakai akun masing-masing bre biar keren🤙😎</p>
+        <p class="text-xs text-slate-500">Ketik nama dan password masing-masing</p>
       </div>
 
       <div class="space-y-3">
         <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Nama</label>
-            <button type="button" onclick="sinkronkanKruDariSheet(true)" class="text-[11px] font-semibold text-teal-600 hover:underline flex items-center gap-1">
-              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Sinkron Akun
-            </button>
-          </div>
-          <select id="login-kru-select" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-teal-500"></select>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Nama</label>
+          <input type="text" id="login-nama" autocomplete="name" placeholder="Ketik nama kamu" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-teal-500">
         </div>
         <div>
-          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">SEGEL</label>
-          <input type="password" id="login-kru-pin" maxlength="12" placeholder="Masukkan Segel akun kamu" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-teal-500" onkeydown="if(event.key==='Enter') loginKru()">
-          <p id="login-kru-error" class="text-xs text-rose-600 mt-1.5 hidden">Segel salah🤪. istighfar, tobat bre biar bener 🤣🙏</p>
+          <label class="block text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1.5">Password</label>
+          <input type="password" id="login-password" autocomplete="current-password" placeholder="Ketik password" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-teal-500" onkeydown="if(event.key==='Enter') loginKru()">
+          <p id="login-kru-error" class="text-xs text-rose-600 mt-1.5 hidden">Nama atau password tidak cocok.</p>
         </div>
       </div>
 
@@ -357,7 +352,6 @@
         if (data && data.ok && Array.isArray(data.kru) && data.kru.length > 0) {
           daftarKru = data.kru;
           simpanKru();
-          renderLoginSelectKru();
           if (typeof isAdminLoggedIn !== 'undefined' && isAdminLoggedIn) {
             renderAdminKruTable();
           }
@@ -427,7 +421,6 @@
 
     window.onload = function() {
       terapkanLabelLokasi();
-      renderLoginSelectKru();
       sinkronkanKruDariSheet();
       sinkronkanTampilanLogin();
       renderTable();
@@ -435,26 +428,15 @@
       lucide.createIcons();
     };
 
-    function renderLoginSelectKru() {
-      const select = document.getElementById('login-kru-select');
-      const prev = select.value;
-      select.innerHTML = '';
-      daftarKru.forEach(kru => {
-        select.innerHTML += `<option value="${kru.nama}">${kru.nama} (${kru.role})</option>`;
-      });
-      if (daftarKru.some(k => k.nama === prev)) select.value = prev;
-    }
-
     function sinkronkanTampilanLogin() {
       const loginScreen = document.getElementById('kru-login-screen');
       const mainApp = document.getElementById('main-app');
-      const validUser = activeKru && daftarKru.find(k => k.nama === activeKru.nama);
 
-      if (validUser) {
-        activeKru = { nama: validUser.nama, role: validUser.role };
+      if (activeKru && activeKru.nama) {
         loginScreen.classList.add('hidden');
         mainApp.classList.remove('hidden');
-        document.getElementById('active-kru-badge').innerText = `${activeKru.nama} • ${activeKru.role}`;
+        const infoRole = activeKru.role ? ` • ${activeKru.role}` : '';
+        document.getElementById('active-kru-badge').innerText = `${activeKru.nama}${infoRole}`;
         dapatkanLokasi();
       } else {
         activeKru = null;
@@ -466,18 +448,33 @@
     }
 
     function loginKru() {
-      const nama = document.getElementById('login-kru-select').value;
-      const pin = document.getElementById('login-kru-pin').value.trim();
-      const user = daftarKru.find(k => k.nama === nama);
+      const namaInput = document.getElementById('login-nama').value.trim().toUpperCase();
+      const passInput = document.getElementById('login-password').value.trim();
 
-      if (!user || String(user.pin) !== pin) {
+      if (!namaInput || !passInput) {
+        document.getElementById('login-kru-error').innerText = 'Nama dan password wajib diisi.';
+        document.getElementById('login-kru-error').classList.remove('hidden');
+        return;
+      }
+
+      const matched = daftarKru.find(k => {
+        const kNama = String(k.nama || '').trim().toUpperCase();
+        const kPass = String(k.password ?? k.pin ?? '').trim();
+        return kNama === namaInput && kPass === passInput;
+      });
+
+      if (!matched) {
+        document.getElementById('login-kru-error').innerText = 'Nama atau password tidak cocok.';
         document.getElementById('login-kru-error').classList.remove('hidden');
         return;
       }
 
       document.getElementById('login-kru-error').classList.add('hidden');
-      document.getElementById('login-kru-pin').value = '';
-      activeKru = { nama: user.nama, role: user.role };
+      document.getElementById('login-password').value = '';
+      activeKru = {
+        nama: matched.nama,
+        role: matched.role || 'Kru Lapangan'
+      };
       sessionStorage.setItem('active_kru_mustikajaya', JSON.stringify(activeKru));
       sinkronkanTampilanLogin();
     }
@@ -486,6 +483,8 @@
       activeKru = null;
       pendingAbsenTipe = null;
       sessionStorage.removeItem('active_kru_mustikajaya');
+      document.getElementById('login-nama').value = '';
+      document.getElementById('login-password').value = '';
       resetInputFoto();
       sinkronkanTampilanLogin();
     }
@@ -587,7 +586,6 @@
       kirimKeGoogleSheet({ action: 'addKru', nama, role, pin });
       namaInput.value = '';
       pinInput.value = '';
-      renderLoginSelectKru();
       renderAdminKruTable();
       updateStats();
     }
@@ -621,7 +619,6 @@
         sessionStorage.setItem('active_kru_mustikajaya', JSON.stringify(activeKru));
       }
 
-      renderLoginSelectKru();
       renderAdminKruTable();
       sinkronkanTampilanLogin();
     }
@@ -633,7 +630,6 @@
       daftarKru.splice(idx, 1);
       simpanKru();
       kirimKeGoogleSheet({ action: 'deleteKru', nama: target.nama });
-      renderLoginSelectKru();
       renderAdminKruTable();
       updateStats();
       sinkronkanTampilanLogin();
@@ -643,7 +639,6 @@
       if (!confirm('Kembalikan daftar akun & PIN kru ke bawaan?')) return;
       daftarKru = DEFAULT_KRU.map(k => ({ ...k }));
       simpanKru();
-      renderLoginSelectKru();
       renderAdminKruTable();
       updateStats();
       sinkronkanTampilanLogin();
